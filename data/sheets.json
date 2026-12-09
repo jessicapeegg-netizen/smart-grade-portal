@@ -12,5 +12,19 @@
     "enabled": true,
     "addedAt": "2026-12-09T05:40:33.545Z",
     "lastSyncedAt": "2026-12-09T05:40:33.545Z"
+  },
+  {
+    "id": "sheet-1796794841511",
+    "spreadsheetId": "10FwO6OuDM00SwbHNghCYXbq2pfE93FxHfzsBkNU8Lw8",
+    "url": "https://docs.google.com/spreadsheets/d/10FwO6OuDM00SwbHNghCYXbq2pfE93FxHfzsBkNU8Lw8/edit?gid=2001400071#gid=2001400071",
+    "title": "ชั้นมัธยมศึกษาปีที่ 1 2/2569",
+    "subject": "วิชาคอมพิวเตอร์เบื้องต้น (Scratch)",
+    "level": "ชั้นมัธยมศึกษาปีที่ 1",
+    "academicYear": "2569",
+    "term": "2",
+    "teacher": "ครูผู้สอน นายภัคนันท์ วิเศษนคร",
+    "enabled": true,
+    "addedAt": "2026-12-09T05:40:41.511Z",
+    "lastSyncedAt": "2026-12-09T05:40:41.511Z"
   }
 ]
