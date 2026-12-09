@@ -20,6 +20,7 @@ import type { SheetSource } from "@/lib/types";
 export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [authed, setAuthed] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [sheets, setSheets] = useState<SheetSource[]>([]);
   const [loading, setLoading] = useState(true);
   const [newUrl, setNewUrl] = useState("");
@@ -48,12 +49,26 @@ export default function AdminPage() {
     loadSheets();
   }, []);
 
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     if (!password.trim()) return;
-    sessionStorage.setItem("admin_pw", password);
-    setAuthed(true);
-    setToast(null);
+    setAuthError(null);
+    try {
+      const res = await fetch("/api/admin/verify", {
+        method: "POST",
+        headers: { "x-admin-password": password },
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setAuthError(data.error || "รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง");
+        return;
+      }
+      sessionStorage.setItem("admin_pw", password);
+      setAuthed(true);
+      setToast(null);
+    } catch {
+      setAuthError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
+    }
   }
 
   function handleLogout() {
@@ -112,12 +127,18 @@ export default function AdminPage() {
         },
         body: JSON.stringify({ enabled: !sheet.enabled }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (res.status === 401) {
+          setAuthed(false);
+          sessionStorage.removeItem("admin_pw");
+        }
         setToast({ type: "err", text: data.error || "อัปเดตไม่สำเร็จ" });
         return;
       }
       await loadSheets();
+    } catch {
+      setToast({ type: "err", text: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้" });
     } finally {
       setBusyId(null);
     }
@@ -135,8 +156,12 @@ export default function AdminPage() {
         },
         body: JSON.stringify({ refresh: true }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (res.status === 401) {
+          setAuthed(false);
+          sessionStorage.removeItem("admin_pw");
+        }
         setToast({ type: "err", text: data.error || "ซิงค์ไม่สำเร็จ" });
         return;
       }
@@ -145,6 +170,8 @@ export default function AdminPage() {
         text: `ซิงค์ข้อมูล "${sheet.title}" แล้ว (นักเรียน ${data.stats?.studentCount ?? 0} คน)`,
       });
       await loadSheets();
+    } catch {
+      setToast({ type: "err", text: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้" });
     } finally {
       setBusyId(null);
     }
@@ -161,13 +188,19 @@ export default function AdminPage() {
         method: "DELETE",
         headers: { "x-admin-password": password },
       });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const data = await res.json();
+        if (res.status === 401) {
+          setAuthed(false);
+          sessionStorage.removeItem("admin_pw");
+        }
         setToast({ type: "err", text: data.error || "ลบไม่สำเร็จ" });
         return;
       }
       setToast({ type: "ok", text: `ลบ "${sheet.title}" ออกจากระบบกลางแล้ว` });
       await loadSheets();
+    } catch {
+      setToast({ type: "err", text: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้" });
     } finally {
       setBusyId(null);
     }
@@ -219,6 +252,11 @@ export default function AdminPage() {
               กรอกรหัสผ่านผู้ดูแลระบบเพื่อเพิ่มหรือจัดการลิงก์ Google Sheets
             </p>
             <form onSubmit={handleLogin} className="space-y-3">
+              {authError && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                  {authError}
+                </div>
+              )}
               <input
                 type="password"
                 value={password}
