@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Link2,
   Lock,
+  LogOut,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -52,6 +53,13 @@ export default function AdminPage() {
     if (!password.trim()) return;
     sessionStorage.setItem("admin_pw", password);
     setAuthed(true);
+    setToast(null);
+  }
+
+  function handleLogout() {
+    sessionStorage.removeItem("admin_pw");
+    setPassword("");
+    setAuthed(false);
     setToast(null);
   }
 
@@ -178,13 +186,25 @@ export default function AdminPage() {
               <p className="text-xs text-slate-500">จัดการลิงก์ Google Sheets สำหรับดึงคะแนนเข้าสู่ระบบกลาง</p>
             </div>
           </div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            หน้าดูคะแนน
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              หน้าดูคะแนน
+            </Link>
+            {authed && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50"
+              >
+                <LogOut className="h-4 w-4" />
+                ออกจากระบบ
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -196,7 +216,7 @@ export default function AdminPage() {
               <h2 className="text-base font-semibold">เข้าสู่ระบบผู้ดูแล</h2>
             </div>
             <p className="mb-4 text-sm text-slate-500">
-              กรอกรหัสผ่านผู้ดูแลระบบเพื่อเพิ่มหรือจัดการลิงก์ Google Sheets (ค่าเริ่มต้น: <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">1234</code> หรือตั้งค่าผ่าน <code className="rounded bg-slate-100 px-1.5 py-0.5">ADMIN_PASSWORD</code>)
+              กรอกรหัสผ่านผู้ดูแลระบบเพื่อเพิ่มหรือจัดการลิงก์ Google Sheets
             </p>
             <form onSubmit={handleLogin} className="space-y-3">
               <input
